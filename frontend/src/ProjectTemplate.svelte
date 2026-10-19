@@ -3,4 +3,7 @@
     import ProjectTemplateLogo from "./ProjectTemplateLogo.svelte"
 </script>
 
-<App logos={[ProjectTemplateLogo]} chartSelection={{ economic: [] }} />
+<App
+    logos={[{ component: ProjectTemplateLogo }]}
+    chartSelection={{ economic: [] }}
+/>
