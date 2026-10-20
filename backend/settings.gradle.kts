@@ -11,6 +11,9 @@ includeBuild("../lux2/backend") {
 }
 
 pluginManagement {
+    // Repositories shared with the lux build, so lux's own dependencies (e.g. uplux) resolve here too.
+    // See lux2/backend/build-logic/src/main/kotlin/energy.lux.repositories.settings.gradle.kts
+    includeBuild("../lux2/backend/build-logic")
     repositories {
         mavenCentral()
         gradlePluginPortal()
@@ -18,12 +21,10 @@ pluginManagement {
 }
 
 plugins {
+    id("energy.lux.repositories")
     // To download JDK versions if the developer does not have the right version installed
     id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0")
 }
-
-// Repositories shared with the lux build, so lux's own dependencies (e.g. uplux) resolve here too
-apply(from = "../lux2/backend/gradle/repositories.settings.gradle.kts")
 
 dependencyResolutionManagement {
     // Import the version catalog of the main LUX project.
