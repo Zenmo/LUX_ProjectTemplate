@@ -36,8 +36,8 @@ After running the rename script:
 2. Fill in the project data in backend/data. For region models this is possible using the RegionModelDataAssembler configuration + run bat file. The other models still need to use the qgis scripts.
 3. Copy your .env file in the frontend of lux2 repo, to the submodule in your project repo to get the map api key in your project as well (for running locally)
 4. Configure your backend ProjectSettings, custom scenarios and even Loader/inputcatalog overrides in the classes in the backend of your project.
-5. Optional: Add a custom logo (2 files: default and darkmode) to the src of the frontend and wire it in the frontend configuration. 
-6. Optional: Adjust the selected charts in the frontend configuration as well.
+5. Optional: Add a custom logo (2 files: default and darkmode) to `frontend/src/components` and pass it to `<App>` in `frontend/src/ProjectTemplate.svelte`.
+6. Optional: Adjust the selected charts in `frontend/src/options/chartSelection.ts`. Other `<App>` options get a file of their own in `options/`, named as described in [the demo frontend's README](https://github.com/Zenmo/lux2/blob/main/demo/frontend/README.md).
 7. Start the model with start-LUX_ProjectTemplate.bat (renamed to your project name).
 
 The run-Rename.bat and rename-ProjectTemplate.ps1 files can then be removed from the repo. Just like the Use section of this README.
