@@ -1,9 +1,10 @@
 <script lang="ts">
     import { App } from "lux-frontend"
-    import ProjectTemplateLogo from "./ProjectTemplateLogo.svelte"
+    import ProjectTemplateLogo from "./components/ProjectTemplateLogo.svelte"
+    import { projectTemplateChartSelection } from "./options/chartSelection"
 </script>
 
 <App
     logos={[{ component: ProjectTemplateLogo }]}
-    chartSelection={{ economic: [] }}
+    chartSelection={projectTemplateChartSelection}
 />
