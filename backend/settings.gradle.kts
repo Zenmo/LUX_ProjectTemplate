@@ -11,6 +11,8 @@ includeBuild("../lux2/backend") {
 }
 
 pluginManagement {
+    // energy.lux.repositories, see ../lux2/backend/build-logic/src/main/kotlin/energy.lux.repositories.settings.gradle.kts
+    includeBuild("../lux2/backend/build-logic")
     repositories {
         mavenCentral()
         gradlePluginPortal()
@@ -18,36 +20,12 @@ pluginManagement {
 }
 
 plugins {
+    id("energy.lux.repositories")
     // To download JDK versions if the developer does not have the right version installed
     id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0")
 }
 
 dependencyResolutionManagement {
-    repositories {
-        mavenCentral()
-        maven {
-            url = uri("https://maven.pkg.github.com/zenmo/lux-data-portal")
-            content { includeGroup("com.zenmo") }
-            credentials {
-                username = "erikvv"
-                // token with no special privileges, just to read a public package
-                password = listOf(
-                    "github",
-                    "pat",
-                    "11AANKZZI03L0gJOmv0NFP",
-                    "Zg6LweIfRMLJv7pYkNg1a70F1DHchMLvlftrxpqDp1AB3FULMDL0JvJcZyK",
-                ).joinToString("_")
-            }
-        }
-        exclusiveContent {
-            forRepository { maven("https://repo.osgeo.org/repository/release/") }
-            filter {
-                includeGroupAndSubgroups("org.geotools")
-                includeGroupAndSubgroups("it.geosolutions")
-                includeGroup("javax.media")
-            }
-        }
-    }
     // Import the version catalog of the main LUX project.
     // This way we sync the Java version.
     versionCatalogs {
