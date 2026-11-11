@@ -2,14 +2,15 @@ import type { MapOverlay } from "lux-frontend"
 import { defaultBuildingOverlays } from "lux-frontend"
 
 /**
- * Which colourings the Gebouwlagen strip offers, in the order it shows them.
+ * The ways buildings can be coloured on the map. They show up as buttons under "Gebouwlagen", in this order.
  *
- * `defaultBuildingOverlays` is the five every LUX project has had. For a subselection, give your own
- * list instead:
+ * Right now you get the same buttons as every other LUX project. To show only some of them, write your own list:
  *
  *     ["ELECTRICITY_CONSUMPTION", "CONGESTION"]
  *
- * DEFAULT is always offered, so a list that leaves it out still gets it first. The eight values are
- * MAP_OVERLAY_TYPES in lux2's frontend/src/lib/overlays.ts.
+ * The plain "DEFAULT" colouring is always there, even if you leave it out. For all the names you can use,
+ * see MAP_OVERLAY_TYPES in lux2/frontend/src/lib/overlays.ts.
+ *
+ * Example in a real project: https://github.com/Zenmo/lux2/blob/main/demo/frontend/src/options/buildingOverlays.ts
  */
 export const projectTemplateBuildingOverlays: readonly MapOverlay[] = defaultBuildingOverlays
