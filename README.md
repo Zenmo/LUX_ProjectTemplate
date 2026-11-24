@@ -12,9 +12,11 @@ git submodule update --init
 
 After creating the repository, all "ProjectTemplate" words in the files and filenames in the new project repository should be replaced with your project name. The lux2 submodule is never touched.
 The project name ends up in Java package and class names, so it:
-- must start with a letter,
+- must start with a letter or a digit,
 - may only contain letters, digits and _ (no spaces, no - or other signs),
 - must contain at least one capital letter.
+
+A Java package, a variable or an import name cannot start with a digit. So if your project name does (like "2SD"), only those get an underscore in front: package `energy.lux._2sd`, variables like `_2SDUser` and imports like `_2SDLogo`. Everything else uses the plain name (`Run2SD`, `lux-2sd`, `Buildings_2SD.xlsx`, project name "2SD").
 
 Note that "projecttemplate" (Java package, npm package name) and "projectTemplate" (variable names) are also found in the files. These are replaced with the lowercase and the camelCase version of your project name. -> Meaning find-replace is case sensitive.
 
