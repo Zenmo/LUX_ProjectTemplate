@@ -8,11 +8,19 @@
 .DESCRIPTION
     - "ProjectTemplate" (PascalCase) -> the -ProjectName value (as typed)
     - "projectTemplate" (camelCase)  -> the -ProjectName value with its first letter lowercased
+                                       (or with a _ in front, if it starts with a digit)
     - "projecttemplate" (lowercase)  -> the -ProjectNameLower value
 
     So "LUX_ProjectTemplate" becomes "LUX_MyCoolApp", the Java package energy.lux.projecttemplate
     becomes energy.lux.mycoolapp, RunProjectTemplate becomes RunMyCoolApp, the data files
     *_ProjectTemplate.xlsx become *_MyCoolApp.xlsx, and so on.
+
+    The name may start with a digit ("2SD"), but a Java package, a variable or an import name may
+    not. For such a name only those get a leading underscore: the package becomes energy.lux._2sd,
+    the camelCase variables become _2SD, _2SDUser, etc. and the Svelte imports _2SD and _2SDLogo.
+    Everything else is the plain name: RunProjectTemplate becomes Run2SD, the npm package lux-2sd,
+    the data files *_2SD.xlsx, project_name("2SD").
+    The places where an identifier in code STARTS with "ProjectTemplate" are listed in $replacements.
 
     Replacement is CASE-SENSITIVE. Content replacement skips likely-binary files (xlsx etc.), so
     text INSIDE the Excel files is not changed. Folders named in -ExcludeFolders are skipped
@@ -28,7 +36,7 @@
 
 .PARAMETER ProjectName
     The replacement for "ProjectTemplate". Popup asks for it in -Interactive.
-    Must start with a letter, contain only letters, digits and _, and contain at least one
+    Must start with a letter or digit, contain only letters, digits and _, and contain at least one
     capital letter (it becomes part of Java class and package names).
 
 .PARAMETER ProjectNameLower
@@ -84,15 +92,27 @@ $javaKeywords = @(
     'volatile', 'while', 'true', 'false', 'null', 'var', 'record', 'yield', 'sealed', 'permits'
 )
 
+# Java package segments and Java/TypeScript variables and imports cannot start with a digit.
+function Get-SafeIdentifier {
+    param([string]$Name)
+    if ($Name -match '^[0-9]') { return "_$Name" }
+    return $Name
+}
+
+function Get-CamelName {
+    param([string]$Name)
+    return Get-SafeIdentifier ($Name.Substring(0, 1).ToLower() + $Name.Substring(1))
+}
+
 function Get-InvalidReason {
     param([string]$Name)
     if ([string]::IsNullOrWhiteSpace($Name))     { return "empty" }
-    if ($Name -cnotmatch '^[A-Za-z]')            { return "it must start with a letter" }
+    if ($Name -cnotmatch '^[A-Za-z0-9]')         { return "it must start with a letter or digit" }
     if ($Name -cnotmatch '^[A-Za-z0-9_]+$')      { return "only letters, digits and _ are allowed (no spaces, - or other characters)" }
     if ($Name -cnotmatch '[A-Z]')                { return "it must contain at least one capital letter" }
     if ($Name -ceq 'ProjectTemplate')            { return "that is the template's own name" }
     $lower = $Name.ToLower()
-    $camel = $Name.Substring(0, 1).ToLower() + $Name.Substring(1)
+    $camel = Get-CamelName $Name
     if ($javaKeywords -contains $lower -or $javaKeywords -ccontains $camel) { return "'$lower' is a reserved Java word" }
     return $null
 }
@@ -104,7 +124,7 @@ if ($Interactive) {
     while ($true) {
         if ([string]::IsNullOrWhiteSpace($ProjectName)) {
             $ProjectName = [Microsoft.VisualBasic.Interaction]::InputBox(
-                "Enter the project name (with the capitalization you want).`nStart with a letter; only letters, digits and _; at least one capital letter.",
+                "Enter the project name (with the capitalization you want).`nStart with a letter or digit; only letters, digits and _; at least one capital letter.",
                 "Rename ProjectTemplate", "")
         }
         if ([string]::IsNullOrWhiteSpace($ProjectName)) { break }
@@ -136,12 +156,23 @@ if ($reason) {
 # --- Setup -----------------------------------------------------------------
 
 if ([string]::IsNullOrWhiteSpace($ProjectNameLower)) { $ProjectNameLower = $ProjectName.ToLower() }
-$ProjectNameCamel = $ProjectName.Substring(0, 1).ToLower() + $ProjectName.Substring(1)
+$ProjectNameCamel = Get-CamelName $ProjectName
+$ProjectNamePackage = Get-SafeIdentifier $ProjectNameLower
+$ProjectNameIdentifier = Get-SafeIdentifier $ProjectName
+$ProjectNameKey = if ($ProjectNameIdentifier -ceq $ProjectName) { $ProjectName } else { "`"$ProjectName`"" }
 if ([string]::IsNullOrWhiteSpace($Root)) { $Root = (Get-Location).Path }
 $Root = $Root.TrimEnd('\', '/')
 
-# An array, not a hashtable: hashtable keys are case-INSENSITIVE and these three would collide.
+# An array, not a hashtable: hashtable keys are case-INSENSITIVE and these would collide.
+# The specific ones go first, so the plain replacements do not get to them. For a name that starts
+# with a letter they do the same as the plain ones.
 $replacements = @(
+    @{ Find = 'energy.lux.projecttemplate'; Replace = "energy.lux.$ProjectNamePackage" },
+    @{ Find = 'energy/lux/projecttemplate'; Replace = "energy/lux/$ProjectNamePackage" },
+    @{ Find = 'import ProjectTemplate'; Replace = "import $ProjectNameIdentifier" },
+    @{ Find = 'mount(ProjectTemplate'; Replace = "mount($ProjectNameIdentifier" },
+    @{ Find = 'component: ProjectTemplate'; Replace = "component: $ProjectNameIdentifier" },
+    @{ Find = '{ ProjectTemplate:'; Replace = "{ ${ProjectNameKey}:" },
     @{ Find = 'ProjectTemplate'; Replace = $ProjectName },
     @{ Find = 'projectTemplate'; Replace = $ProjectNameCamel },
     @{ Find = 'projecttemplate'; Replace = $ProjectNameLower }
@@ -218,7 +249,8 @@ if ($Interactive -and -not $DryRun) {
     $msg = "Folder:`n$Root`n`n" +
            "ProjectTemplate  ->  $ProjectName`n" +
            "projectTemplate  ->  $ProjectNameCamel`n" +
-           "projecttemplate  ->  $ProjectNameLower`n`n" +
+           "projecttemplate  ->  $ProjectNameLower`n" +
+           "Java package  ->  energy.lux.$ProjectNamePackage`n`n" +
            "Excluded folders: $exText`n`n" +
            "This edits file contents AND renames files/folders in place. Continue?"
     if ([System.Windows.Forms.MessageBox]::Show($msg, "Confirm", 'YesNo', 'Warning') -ne 'Yes') {
@@ -232,6 +264,7 @@ Write-Host "Root folder : $Root"
 Write-Host "ProjectName : $ProjectName  (ProjectTemplate)"
 Write-Host "camelCase   : $ProjectNameCamel  (projectTemplate)"
 Write-Host "Lowercase   : $ProjectNameLower  (projecttemplate)"
+Write-Host "Java package: energy.lux.$ProjectNamePackage"
 Write-Host "Excluding   : $($ExcludeFolders -join ', ')"
 if ($DryRun) { Write-Host "MODE        : DRY RUN (no changes will be made)" -ForegroundColor Yellow }
 Write-Host ""
@@ -269,7 +302,9 @@ $items = @(Get-ChildItem -LiteralPath $Root -Recurse -Force -ErrorAction Silentl
     Sort-Object { ($_.FullName -split '[\\/]').Count } -Descending
 
 foreach ($item in $items) {
-    $newName = Convert-Tokens $item.Name
+    # A folder named exactly "projecttemplate" is the Java package folder.
+    if ($item.PSIsContainer -and $item.Name -ceq 'projecttemplate') { $newName = $ProjectNamePackage }
+    else { $newName = Convert-Tokens $item.Name }
     if ($newName -ceq $item.Name) { continue }
 
     if ($DryRun) {
