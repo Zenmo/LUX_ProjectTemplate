@@ -1,0 +1,110 @@
+# Build the ProjectTemplate model: the lux Kotlin/JS shared library and component library, the ProjectTemplate
+# Vite frontend, and a runnable Gradle distribution of the ProjectTemplate backend that serves the built
+# frontend from its classpath resources.
+#
+# The build context is the repository root (deploy/build.sh passes ".."), because the backend is a
+# composite build around the lux/ submodule and both trees are needed.
+#
+# Layer order is deliberate: a source-only change reuses the downloaded Gradle and npm dependencies.
+
+FROM docker.io/library/eclipse-temurin:26 AS base
+
+# Install NodeJS.
+# Run apt fetcher subprocesses as root instead of dropping privileges to `_apt` (UID 65534),
+# because rootless Podman user namespaces with a smaller UID range (e.g. 10,000 IDs) do not map
+# UID 65534 and cause `setgroups 65534 failed (22: Invalid argument)` during `apt-get update`.
+RUN echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/sandbox-disable && \
+    apt-get update && apt-get install -y --no-install-recommends curl && \
+    curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+    apt-get install -y --no-install-recommends nodejs && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+FROM base AS builder
+
+# Build definitions of both the model backend and the lux composite build, so resolving dependencies
+# does not depend on the source code.
+# Add a subproject's build definition here when lux gains a subproject.
+COPY --parents \
+     backend/gradlew \
+     backend/settings.gradle.kts \
+     backend/build.gradle.kts \
+     backend/gradle.properties \
+     backend/gradle \
+     lux/backend/gradlew \
+     lux/backend/settings.gradle.kts \
+     lux/backend/build.gradle.kts \
+     lux/backend/gradle.properties \
+     lux/backend/resolve-all-dependencies.init.gradle \
+     lux/backend/gradle \
+     lux/backend/buildSrc \
+     lux/backend/build-logic \
+     lux/backend/kotlin-js-store \
+     lux/backend/Loader/build.gradle.kts \
+     lux/backend/UIService/build.gradle.kts \
+     lux/backend/Engine/build.gradle.kts \
+     lux/backend/InspectorGadget/build.gradle.kts \
+     lux/backend/shared/build.gradle.kts \
+     lux/backend/DataAssembler/build.gradle.kts \
+     lux/backend/anylogicstub/build.gradle.kts \
+     /app/
+
+# resolveAllDependencies resolves every resolvable configuration so the application jars land in the
+# layer too; a plain `dependencies` report fetches metadata only. kotlinNpmInstall fetches the
+# Kotlin/JS Node, yarn and npm packages. No source code is needed for any of this.
+RUN bash ./lux/backend/gradlew --project-dir ./lux/backend --no-daemon --no-configuration-cache \
+        --init-script /app/lux/backend/resolve-all-dependencies.init.gradle \
+        resolveAllDependencies kotlinNpmInstall
+# Invoke the model wrapper through bash: its executable bit is not set in every checkout.
+RUN bash ./backend/gradlew --project-dir ./backend --no-daemon --no-configuration-cache \
+        --init-script /app/lux/backend/resolve-all-dependencies.init.gradle \
+        resolveAllDependencies
+
+# npm workspace dependencies of lux, from the lock file only.
+COPY --parents \
+     lux/package.json \
+     lux/package-lock.json \
+     lux/frontend/package.json \
+     lux/demo/frontend/package.json \
+     /app/
+RUN cd lux && npm ci --include=dev
+
+# Source code of both the model and the lux submodule.
+COPY . .
+
+# The frontend imports the Kotlin/JS `lux-shared` package straight out of this Gradle output,
+# so it must exist before the npm packages are built.
+RUN bash ./lux/backend/gradlew --project-dir ./lux/backend --no-daemon \
+        :shared:jsBrowserProductionLibraryDistribution
+
+# Package the `lux-frontend` component library that frontend/ consumes via its `svelte` export
+# condition.
+RUN cd lux && npm run package --workspace frontend
+
+ARG VITE_CARTO_KEY
+# Build the model frontend. An empty VITE_ENGINE_API makes every API call same-origin relative,
+# so the http4k backend serves both the API and the frontend.
+RUN cd frontend && \
+    if [ -f package-lock.json ]; then npm ci --include=dev; else npm install --include=dev; fi && \
+    VITE_ENGINE_API= npm run build
+
+# Build the runnable backend distribution. The build script syncs frontend/dist into the resources,
+# so http4k serves it from the classpath as `public/`.
+RUN bash ./backend/gradlew --project-dir ./backend --no-daemon installDist
+
+# --------------------------------------------------------------------------------------------
+
+FROM docker.io/library/eclipse-temurin:26-jre AS runtime
+
+WORKDIR /app
+
+COPY --from=builder /app/backend/build/install/LUX_ProjectTemplate/ /app/
+# The engine loads the model data from repo-root-relative paths (backend/data/...).
+COPY --from=builder /app/backend/data/ /app/backend/data/
+COPY --from=builder /app/lux/backend/Loader/data/ /app/backend/Loader/data/
+
+EXPOSE 8080
+
+# Args: [http4kPort]. The API server serves both the API and the frontend on 8080.
+CMD ["/app/bin/LUX_ProjectTemplate", "8080"]

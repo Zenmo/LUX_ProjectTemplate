@@ -4,6 +4,7 @@
     "version": "0.0.0",
     "type": "module",
     "dependencies": {
+        "@zenmo/orchestrator-entrypoint": "^0.2.0",
         "lux-frontend": "file:../lux/frontend"
     },
     "scripts": {

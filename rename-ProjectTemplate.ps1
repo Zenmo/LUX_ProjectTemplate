@@ -177,7 +177,7 @@ $replacements = @(
     @{ Find = 'energy.lux.projecttemplate'; Replace = "energy.lux.$ProjectNamePackage" },
     @{ Find = 'energy/lux/projecttemplate'; Replace = "energy/lux/$ProjectNamePackage" },
     @{ Find = 'import ProjectTemplate'; Replace = "import $ProjectNameIdentifier" },
-    @{ Find = 'mount(ProjectTemplate'; Replace = "mount($ProjectNameIdentifier" },
+    @{ Find = 'svelteMount(ProjectTemplate'; Replace = "svelteMount($ProjectNameIdentifier" },
     @{ Find = 'component: ProjectTemplate'; Replace = "component: $ProjectNameIdentifier" },
     @{ Find = '{ ProjectTemplate:'; Replace = "{ ${ProjectNameKey}:" },
     @{ Find = 'ProjectTemplate'; Replace = $ProjectName },

@@ -1,0 +1,43 @@
+name: build and push image
+
+on:
+    workflow_dispatch:
+
+# One in-flight build per branch/PR; a newer push cancels the older.
+concurrency:
+    group: build-${{ github.head_ref || github.ref }}
+    cancel-in-progress: true
+
+env:
+    # Buildah's distributed layer cache lives in its own GHCR package. The build script reads it on
+    # every build and writes it back when pushing, so unchanged Containerfile steps are not re-run.
+    CACHE_REPO: ghcr.io/zenmo/projecttemplate-cache
+
+jobs:
+    image:
+        runs-on: ubuntu-26.04
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            -   name: Generate token for submodule access
+                id: app-token
+                uses: actions/create-github-app-token@v2
+                with:
+                    app-id: 5783380
+                    private-key: ${{ secrets.SUBMODULES_APP_PRIVATE_KEY }}
+                    owner: ${{ github.repository_owner }}
+
+            -   uses: actions/checkout@v7
+                with:
+                    submodules: recursive
+                    token: ${{ steps.app-token.outputs.token }}
+
+            -   name: Login to GitHub Container Registry
+                run: echo "${{ secrets.GITHUB_TOKEN }}" | buildah login ghcr.io --username "${{ github.actor }}" --password-stdin
+
+            -   name: Build and push
+                if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+                run: ./deploy/build.sh --push
+                env:
+                    CARTO_KEY: ${{ secrets.CARTO_KEY }}

@@ -6,6 +6,12 @@
     import { projectTemplateDatasetIcons } from "./options/datasetIcons"
     import { projectTemplateInputTabs } from "./options/inputTabs"
     import { projectTemplateMapLayers } from "./options/mapLayers"
+
+    let {
+        onEndSession = undefined,
+    }: {
+        onEndSession?: () => void | Promise<void>
+    } = $props()
 </script>
 
 <App
@@ -15,4 +21,5 @@
     mapLayers={projectTemplateMapLayers}
     datasetIcons={projectTemplateDatasetIcons}
     inputTabs={projectTemplateInputTabs}
+    {onEndSession}
 />

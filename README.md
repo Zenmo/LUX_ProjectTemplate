@@ -51,5 +51,6 @@ After running the rename script:
 
     The naming follows [the demo frontend's README](https://github.com/Zenmo/lux/blob/main/demo/frontend/README.md).
 6. Start the model with start-LUX_ProjectTemplate.bat (renamed to your project name).
+7. Optional: Run the model in the LUX Orchestrator. `frontend/src/main.ts` exports the `mount` function the orchestrator loads, and the page still starts by itself when you open it directly. The container image (the backend serving the built frontend on port 8080) is built by `deploy/build.sh` with Buildah, or on GitHub by the "build and push image" workflow (Actions tab, started by hand). It is pushed to `ghcr.io/zenmo/projecttemplate`. The workflow needs two repository secrets: `SUBMODULES_APP_PRIVATE_KEY` (for the GitHub App that checks out the lux submodule) and `CARTO_KEY` (the map key).
 
 The run-Rename.bat and rename-ProjectTemplate.ps1 files can then be removed from the repo. Just like the Use section of this README.

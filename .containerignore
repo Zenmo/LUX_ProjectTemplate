@@ -1,0 +1,46 @@
+# Version control and local editor files
+.git
+**/.git
+**/.gitignore
+**/.gitattributes
+**/.gitmodules
+.idea
+**/.idea
+.vscode
+**/.vscode
+.claude
+**/.claude
+.run
+**/.run
+.githooks
+
+# Sources and scripts that the image does not need
+brondata
+skills
+**/skills
+*.bat
+*.ps1
+backend/out
+
+# Local secrets, never baked into the image
+secrets.env
+**/secrets.env
+.env
+**/.env
+
+# Dependencies and build output are regenerated inside the image
+node_modules
+**/node_modules
+**/build
+**/dist
+**/.gradle
+**/.kotlin
+bin/
+captures/
+*.iml
+*.log
+local.properties
+
+# The build recipe and CI configuration are not part of the build context
+deploy
+.github
