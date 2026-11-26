@@ -42,9 +42,9 @@ import type { InputTab } from "lux-frontend"
  * - A page without a `label` uses the tab's label as its title.
  * - A tab can also get its own `icon` and `accentColor`.
  *
- * Example in a real project: https://github.com/Zenmo/lux2/tree/main/demo/frontend/src/options/inputTabs
+ * Example in a real project: https://github.com/Zenmo/lux/tree/main/demo/frontend/src/options/inputTabs
  *
  * To see how your own control can read and change slider values, look at:
- * https://github.com/Zenmo/lux2/blob/main/demo/frontend/src/components/PvAmbitionControl.svelte
+ * https://github.com/Zenmo/lux/blob/main/demo/frontend/src/components/PvAmbitionControl.svelte
  */
 export const projectTemplateInputTabs: readonly InputTab[] = []

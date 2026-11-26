@@ -4,7 +4,7 @@
     "version": "0.0.0",
     "type": "module",
     "dependencies": {
-        "lux-frontend": "file:../lux2/frontend"
+        "lux-frontend": "file:../lux/frontend"
     },
     "scripts": {
         "dev": "vite",

@@ -1,7 +1,7 @@
 rootProject.name = "LUX_ProjectTemplate"
 
 // This creates a composite build
-includeBuild("../lux2/backend") {
+includeBuild("../lux/backend") {
     dependencySubstitution {
         substitute(module("energy.lux:Engine")).using(project(":Engine"))
         substitute(module("energy.lux:Loader")).using(project(":Loader"))
@@ -12,8 +12,8 @@ includeBuild("../lux2/backend") {
 
 pluginManagement {
     // Repositories shared with the lux build, so lux's own dependencies (e.g. uplux) resolve here too.
-    // See lux2/backend/build-logic/src/main/kotlin/energy.lux.repositories.settings.gradle.kts
-    includeBuild("../lux2/backend/build-logic")
+    // See lux/backend/build-logic/src/main/kotlin/energy.lux.repositories.settings.gradle.kts
+    includeBuild("../lux/backend/build-logic")
     repositories {
         mavenCentral()
         gradlePluginPortal()
@@ -31,7 +31,7 @@ dependencyResolutionManagement {
     // This way we sync the Java version.
     versionCatalogs {
         create("libs") {
-            from(files("../lux2/backend/gradle/libs.versions.toml"))
+            from(files("../lux/backend/gradle/libs.versions.toml"))
         }
     }
 }

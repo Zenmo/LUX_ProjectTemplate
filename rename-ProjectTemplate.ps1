@@ -26,7 +26,7 @@
     text INSIDE the Excel files is not changed. Folders named in -ExcludeFolders are skipped
     entirely, with their subfolders and files. The script skips itself and run-Rename.bat.
 
-    The lux2 submodule is excluded by default: it is shared code and must never be renamed.
+    The lux submodule is excluded by default: it is shared code and must never be renamed.
 
     IMPORTANT - close apps first:
       A folder canNOT be renamed while a file inside it is open in an app (Excel, IntelliJ,
@@ -47,7 +47,12 @@
 
 .PARAMETER ExcludeFolders
     Folder names to skip entirely (with subfolders).
-    Default: .git, lux2, node_modules, build, .gradle, .kotlin, bin, dist, .idea.
+    Default: .git, node_modules, build, .gradle, .kotlin, bin, dist, .idea.
+
+.PARAMETER ExcludeRootFolders
+    Folder names to skip entirely, but only directly under -Root. The submodule is listed here and
+    not in -ExcludeFolders, because the Java package folder energy\lux has the same name.
+    Default: lux.
 
 .PARAMETER DryRun
     Show what would change without modifying anything.
@@ -72,7 +77,9 @@ param(
 
     [string]$Root = $PSScriptRoot,
 
-    [string[]]$ExcludeFolders = @('.git', 'lux2', 'node_modules', 'build', '.gradle', '.kotlin', 'bin', 'dist', '.idea'),
+    [string[]]$ExcludeFolders = @('.git', 'node_modules', 'build', '.gradle', '.kotlin', 'bin', 'dist', '.idea'),
+
+    [string[]]$ExcludeRootFolders = @('lux'),
 
     [switch]$DryRun,
 
@@ -190,9 +197,10 @@ function Convert-Tokens {
 function Test-Excluded {
     param([string]$FullName)
     if ($skipFiles -contains $FullName) { return $true }
-    if ($ExcludeFolders.Count -eq 0) { return $false }
     $rel = $FullName.Substring($Root.Length).TrimStart('\', '/')
-    foreach ($segment in ($rel -split '[\\/]')) {
+    $segments = @($rel -split '[\\/]')
+    if ($ExcludeRootFolders -contains $segments[0]) { return $true }
+    foreach ($segment in $segments) {
         foreach ($ex in $ExcludeFolders) { if ($segment -eq $ex) { return $true } }
     }
     return $false
@@ -245,7 +253,8 @@ if (-not $SkipLockCheck -and -not $DryRun) {
 
 if ($Interactive -and -not $DryRun) {
     Add-Type -AssemblyName System.Windows.Forms
-    $exText = if ($ExcludeFolders.Count) { $ExcludeFolders -join ', ' } else { '(none)' }
+    $exAll  = @($ExcludeFolders) + @($ExcludeRootFolders)
+    $exText = if ($exAll.Count) { $exAll -join ', ' } else { '(none)' }
     $msg = "Folder:`n$Root`n`n" +
            "ProjectTemplate  ->  $ProjectName`n" +
            "projectTemplate  ->  $ProjectNameCamel`n" +
@@ -265,7 +274,7 @@ Write-Host "ProjectName : $ProjectName  (ProjectTemplate)"
 Write-Host "camelCase   : $ProjectNameCamel  (projectTemplate)"
 Write-Host "Lowercase   : $ProjectNameLower  (projecttemplate)"
 Write-Host "Java package: energy.lux.$ProjectNamePackage"
-Write-Host "Excluding   : $($ExcludeFolders -join ', ')"
+Write-Host "Excluding   : $((@($ExcludeFolders) + @($ExcludeRootFolders)) -join ', ')"
 if ($DryRun) { Write-Host "MODE        : DRY RUN (no changes will be made)" -ForegroundColor Yellow }
 Write-Host ""
 

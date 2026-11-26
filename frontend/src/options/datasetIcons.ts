@@ -7,6 +7,6 @@ import type { DatasetIcon } from "lux-frontend"
  *
  *     { ProjectTemplate: "factory" }
  *
- * Example in a real project: https://github.com/Zenmo/lux2/blob/main/demo/frontend/src/options/datasetIcons.ts
+ * Example in a real project: https://github.com/Zenmo/lux/blob/main/demo/frontend/src/options/datasetIcons.ts
  */
 export const projectTemplateDatasetIcons: Record<string, DatasetIcon> = {}

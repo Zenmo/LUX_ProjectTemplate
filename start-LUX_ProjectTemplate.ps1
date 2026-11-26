@@ -19,9 +19,9 @@
       6. stops both cleanly on Ctrl-C or when this window closes.
 
     WHERE THE TWO HALVES LIVE. The engine's entry point (RunProjectTemplate) and its `runProjectTemplate`
-    task are declared in backend\ next to this script -- a SEPARATE Gradle build that pulls lux2\backend
+    task are declared in backend\ next to this script -- a SEPARATE Gradle build that pulls lux\backend
     in as a composite, which is also how the shared library is built from here. The runnable web app is
-    frontend\ next to this script; it links lux2\frontend, whose packages come from the lux2 npm workspace.
+    frontend\ next to this script; it links lux\frontend, whose packages come from the lux npm workspace.
 
 .PARAMETER BackendPort
     Port for the engine's JSON API. Default 8080, or the LUX_BACKEND_PORT environment variable.
@@ -66,8 +66,8 @@ $projectDir      = Split-Path -Parent $MyInvocation.MyCommand.Path
 $projectBackend  = Join-Path $projectDir 'backend'
 $frontendDir     = Join-Path $projectDir 'frontend'
 $projectGradlew  = Join-Path $projectBackend 'gradlew.bat'
-$lux2Dir         = Join-Path $projectDir 'lux2'
-$lux2FrontendDir = Join-Path $lux2Dir 'frontend'
+$luxDir         = Join-Path $projectDir 'lux'
+$luxFrontendDir = Join-Path $luxDir 'frontend'
 
 if ($BackendPort -le 0) {
     if ($env:LUX_BACKEND_PORT) { $BackendPort = [int]$env:LUX_BACKEND_PORT } else { $BackendPort = 8080 }
@@ -255,12 +255,12 @@ if (-not $npmCmd) {
     Write-Ok "npm found: $($npmCmd.Source)"
 }
 
-# (6) the lux2 submodule is checked out: its backend\ is the composite build, its frontend\ the shared UI.
+# (6) the lux submodule is checked out: its backend\ is the composite build, its frontend\ the shared UI.
 $checksRun++
-if ((Test-Path (Join-Path $lux2Dir 'backend\settings.gradle.kts')) -and (Test-Path (Join-Path $lux2FrontendDir 'package.json'))) {
-    Write-Ok "lux2 submodule found: $lux2Dir"
+if ((Test-Path (Join-Path $luxDir 'backend\settings.gradle.kts')) -and (Test-Path (Join-Path $luxFrontendDir 'package.json'))) {
+    Write-Ok "lux submodule found: $luxDir"
 } else {
-    Add-Problem "the lux2 submodule is not checked out at $lux2Dir." `
+    Add-Problem "the lux submodule is not checked out at $luxDir." `
         "Run, in this folder:  git submodule update --init"
 }
 
@@ -372,13 +372,13 @@ try {
 
     Write-Step "4/5  Starting the web UI in its own window"
 
-    # Two installs. lux2\ is an npm WORKSPACE (frontend, demo/frontend and the Gradle-built lux-shared); the
-    # shared UI resolves its packages there, so lux-shared is checked from lux2\frontend rather than
+    # Two installs. lux\ is an npm WORKSPACE (frontend, demo/frontend and the Gradle-built lux-shared); the
+    # shared UI resolves its packages there, so lux-shared is checked from lux\frontend rather than
     # node_modules alone: a checkout can have node_modules from before the Kotlin/JS library existed, and then
     # the UI dies at import time on a package npm never linked. frontend\ here is NOT part of that workspace
-    # and has its own node_modules, which links lux2\frontend as lux-frontend.
+    # and has its own node_modules, which links lux\frontend as lux-frontend.
     $installSeconds = 0
-    Push-Location $lux2FrontendDir
+    Push-Location $luxFrontendDir
     try {
         & node -e "require.resolve('lux-shared/package.json')" 2>$null
         $sharedLinked = ($LASTEXITCODE -eq 0)
@@ -386,9 +386,9 @@ try {
         Pop-Location
     }
     if (-not $sharedLinked) {
-        Write-Info "lux2 workspace packages are missing or unlinked - installing first (one-off, a minute or two)"
+        Write-Info "lux workspace packages are missing or unlinked - installing first (one-off, a minute or two)"
         $installStart = Get-Date
-        Push-Location $lux2Dir
+        Push-Location $luxDir
         try {
             & npm install --include=dev --workspaces --include-workspace-root
             $npmExit = $LASTEXITCODE
@@ -397,13 +397,13 @@ try {
         }
         $installSeconds += [math]::Round(((Get-Date) - $installStart).TotalSeconds, 1)
         if ($npmExit -ne 0) {
-            Write-Bad "npm install in lux2 failed (exit code $npmExit) - the error is printed above."
+            Write-Bad "npm install in lux failed (exit code $npmExit) - the error is printed above."
             Write-Host "         Check your internet connection or proxy, then run start-LUX_ProjectTemplate.bat again." -ForegroundColor Yellow
             exit 1
         }
-        Write-Ok "lux2 packages installed"
+        Write-Ok "lux packages installed"
     } else {
-        Write-Ok "lux2 packages already installed (node_modules, lux-shared linked) - skipping npm install"
+        Write-Ok "lux packages already installed (node_modules, lux-shared linked) - skipping npm install"
     }
 
     Push-Location $frontendDir

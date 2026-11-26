@@ -9,8 +9,8 @@ import { defaultBuildingOverlays } from "lux-frontend"
  *     ["ELECTRICITY_CONSUMPTION", "CONGESTION"]
  *
  * The plain "DEFAULT" colouring is always there, even if you leave it out. For all the names you can use,
- * see MAP_OVERLAY_TYPES in lux2/frontend/src/lib/overlays.ts.
+ * see MAP_OVERLAY_TYPES in lux/frontend/src/lib/overlays.ts.
  *
- * Example in a real project: https://github.com/Zenmo/lux2/blob/main/demo/frontend/src/options/buildingOverlays.ts
+ * Example in a real project: https://github.com/Zenmo/lux/blob/main/demo/frontend/src/options/buildingOverlays.ts
  */
 export const projectTemplateBuildingOverlays: readonly MapOverlay[] = defaultBuildingOverlays

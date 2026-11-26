@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite"
 
 // https://vite.dev/config/
 export default defineConfig({
-    envDir: "../lux2/frontend",
+    envDir: "../lux/frontend",
     plugins: [tailwindcss(), svelte()],
     resolve: {
         conditions: ["development", "svelte", "browser"],
@@ -12,7 +12,7 @@ export default defineConfig({
     },
     server: {
         fs: {
-            allow: ["../lux2", "."],
+            allow: ["../lux", "."],
         },
     },
     optimizeDeps: {
