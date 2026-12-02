@@ -37,6 +37,8 @@ public final class ProjectSettingsBuilder {
         return List.of(
                 //Add your custom scenario classes here! Example:
                 //new ScenarioTemplate(),
+                //new ScenarioETMTemplate(),
+                //new ScenarioETMExcelOverrideTemplate(),
         );
     }
 }
