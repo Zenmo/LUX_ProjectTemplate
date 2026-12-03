@@ -36,6 +36,7 @@ public final class ProjectSettingsBuilder {
     private static List<I_Scenario> getProjectScenarios(){
         return List.of(
                 //Add your custom scenario classes here! Example:
+                //new ScenarioFuturePlansCompanies() (default company future plans scenario)
                 //new ScenarioTemplate(),
                 //new ScenarioETMTemplate(),
                 //new ScenarioETMExcelOverrideTemplate(),
