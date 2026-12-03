@@ -1,8 +1,12 @@
-import { mount as svelteMount, unmount as svelteUnmount } from "svelte"
+import { type ComponentProps, mount as svelteMount, unmount as svelteUnmount } from "svelte"
 import { setBaseUrl } from "lux-frontend"
 import ProjectTemplate from "./ProjectTemplate.svelte"
 import "./app.css"
-import type { MountParameters, EntrypointModule } from "@zenmo/orchestrator-entrypoint"
+import type {
+    MountParameters,
+    EntrypointModule,
+    OrchestratorMountFn,
+} from "@zenmo/orchestrator-entrypoint"
 
 // Check that this module can be used from the LUX Orchestrator
 import * as entrypoint from "./main";
@@ -38,17 +42,14 @@ function ensureStylesheetLoaded(): void {
 }
 
 /**
- * Mount the LUX demo frontend into the target DOM element and connect it to the session base URL.
+ * Function exposed for the Orchestrator to mount the LUX demo frontend into the target DOM element
+ * and connect it to the session base URL.
  */
-export function mount(parameters: MountParameters) {
-    ensureStylesheetLoaded()
+export const mount: OrchestratorMountFn = (parameters: MountParameters) => {
     setBaseUrl(parameters.baseUrl)
 
-    const instance = svelteMount(ProjectTemplate, {
-        target: parameters.element,
-        props: {
-            onEndSession: parameters.endSession,
-        },
+    const instance = startUi(parameters.element, {
+        onEndSession: parameters.endSession,
     })
 
     return {
@@ -58,14 +59,24 @@ export function mount(parameters: MountParameters) {
     }
 }
 
+/**
+ * Common logic for standalone and in-orchestrator run.
+ */
+function startUi(target: HTMLElement, props: ComponentProps<typeof ProjectTemplate> = {}) {
+    ensureStylesheetLoaded()
+
+    return svelteMount(ProjectTemplate, {
+        target,
+        props,
+    })
+}
+
 const standaloneTarget =
     typeof document !== "undefined"
         ? document.querySelector<HTMLElement>("#app[data-standalone-lux-demo]")
         : null
 
+
 if (standaloneTarget) {
-    mount({
-        baseUrl: import.meta.env?.VITE_ENGINE_API ?? "http://localhost:8080",
-        element: standaloneTarget,
-    })
+    startUi(standaloneTarget)
 }
