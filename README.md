@@ -67,3 +67,53 @@ High-level steps to deploy:
         - CARTO_KEY
 
 The model can now be run directly on https://orchestrator.test.lux.energy, and it can be embedded on a web page using https://www.npmjs.com/package/@zenmo/lux-orchestrator-client.
+
+=======
+# Update LUX
+
+## Latest main
+
+By default, a project tracks the main branch. Bring it to the latest version using:
+
+```bash
+git submodule update --remote
+git push 
+```
+
+## Sync up
+
+When you are working with a colleague, and they have set LUX to a particular version you can sync up using:
+
+```bash
+git pull --recurse-submodules
+```
+
+# Branch LUX
+
+To customize base LUX beyond the exposed options, create a branch:
+
+```bash
+cd lux
+git switch --create my-lux-branch
+# (make changes here)
+git commit
+git push
+```
+
+Commit the LUX changes to your project:
+
+```bash
+git add lux
+git commit
+```
+
+This workflow works for both short-lived and long-lived branches.
+
+## Permanent tracking
+
+If your project tracks a branch other than `main`, you can persist this using:
+
+```bash
+git submodule set-branch --branch my-lux-branch -- lux
+```
+
