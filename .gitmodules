@@ -1,3 +1,4 @@
 [submodule "lux"]
 	path = lux
 	url = ../lux
+	branch = main
