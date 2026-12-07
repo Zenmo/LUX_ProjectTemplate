@@ -51,6 +51,19 @@ After running the rename script:
 
     The naming follows [the demo frontend's README](https://github.com/Zenmo/lux/blob/main/demo/frontend/README.md).
 6. Start the model with start-LUX_ProjectTemplate.bat (renamed to your project name).
-7. Optional: Run the model in the LUX Orchestrator. `frontend/src/main.ts` exports the `mount` function the orchestrator loads, and the page still starts by itself when you open it directly. The container image (the backend serving the built frontend on port 8080) is built by `deploy/build.sh` with Buildah, or on GitHub by the "build and push image" workflow (Actions tab, started by hand). It is pushed to `ghcr.io/zenmo/projecttemplate`. The workflow needs two repository secrets: `SUBMODULES_APP_PRIVATE_KEY` (for the GitHub App that checks out the lux submodule) and `CARTO_KEY` (the map key).
 
 The run-Rename.bat and rename-ProjectTemplate.ps1 files can then be removed from the repo. Just like the Use section of this README.
+
+## Online embed
+
+The model can be run online through the [LUX Orchestrator](https://github.com/zenmo/lux-orchestrator). `frontend/src/main.ts` exports the `mount` function which enables to embed the model in another page. 
+
+High-level steps to deploy:
+
+1. Add the model to the Orchestrator configuration file
+2. Start the "build and push image" workflow in the GitHub Actions tab
+    - These repository secrets should be set up:
+        - SUBMODULES_APP_PRIVATE_KEY
+        - CARTO_KEY
+
+The model can now be run directly on https://orchestrator.test.lux.energy, and it can be embedded on a web page using https://www.npmjs.com/package/@zenmo/lux-orchestrator-client.
